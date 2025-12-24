@@ -10,6 +10,11 @@ import AdminDashboard from './pages/AdminDashboard';
 import ProfilePage from './pages/Profile';
 import SubscriptionPage from './pages/Subscription';
 import SearchPage from './pages/SearchPage';
+import GenresPage from './pages/GenresPage';
+import NewReleases from './pages/NewReleases';
+import RealisPage from './pages/RealisPage';
+import PopularPage from './pages/PopularPage';
+import EditProfile from './pages/EditProfile';
 import PaymentModal from './components/PaymentModal';
 import { Icons } from './components/Icons';
 
@@ -72,6 +77,26 @@ const App: React.FC = () => {
         setCurrentPage('profile');
         return;
       }
+      if (hash === '#/edit-profile') {
+        setCurrentPage('edit-profile');
+        return;
+      }
+      if (hash === '#/genres') {
+        setCurrentPage('genres');
+        return;
+      }
+      if (hash === '#/new') {
+        setCurrentPage('new');
+        return;
+      }
+      if (hash === '#/realis') {
+        setCurrentPage('realis');
+        return;
+      }
+      if (hash === '#/popular') {
+        setCurrentPage('popular');
+        return;
+      }
       if (hash === '#/subscription') {
         setCurrentPage('subscription');
         return;
@@ -100,6 +125,21 @@ const App: React.FC = () => {
         break;
       case 'login':
         window.location.hash = '#/login';
+        break;
+      case 'edit-profile':
+        window.location.hash = '#/edit-profile';
+        break;
+      case 'genres':
+        window.location.hash = '#/genres';
+        break;
+      case 'new':
+        window.location.hash = '#/new';
+        break;
+      case 'realis':
+        window.location.hash = '#/realis';
+        break;
+      case 'popular':
+        window.location.hash = '#/popular';
         break;
       case 'profile':
         window.location.hash = '#/profile';
@@ -167,6 +207,16 @@ const App: React.FC = () => {
         return user?.role === UserRole.ADMIN ? <AdminDashboard /> : <Home onSelectDrama={handleSelectDrama} onFilter={handleSearch} />;
       case 'profile':
         return <ProfilePage user={user} onLogout={handleLogout} onBack={() => navigate('home')} />;
+      case 'edit-profile':
+        return <EditProfile onBack={() => navigate('profile')} />;
+      case 'genres':
+        return <GenresPage />;
+      case 'new':
+        return <NewReleases />;
+      case 'realis':
+        return <RealisPage />;
+      case 'popular':
+        return <PopularPage />;
       case 'subscription':
         return <SubscriptionPage user={user} onUpgrade={() => setIsPaymentOpen(true)} onBack={() => navigate('home')} />;
       case 'search':

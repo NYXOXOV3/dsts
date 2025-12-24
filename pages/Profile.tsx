@@ -54,6 +54,12 @@ const ProfilePage: React.FC<ProfileProps> = ({ user, onLogout, onBack }) => {
           >
             <Icons.LogOut className="w-5 h-5" /> Logout dari Akun
           </button>
+          <button
+            onClick={() => window.location.hash = '#/edit-profile'}
+            className="w-full mt-4 bg-rose-600 hover:bg-rose-500 text-white py-3 rounded-2xl font-black transition-all flex items-center justify-center gap-3 border border-rose-700"
+          >
+            <Icons.Edit className="w-5 h-5" /> Edit Profile
+          </button>
         </div>
       </div>
     </div>

@@ -17,6 +17,7 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onNavigate, currentPage, onSearch, siteName, logoUrl }) => {
   const [searchVal, setSearchVal] = useState('');
   const [settings, setSettings] = useState<any>(() => db.getSiteSettings());
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   useEffect(() => {
     setSettings(db.getSiteSettings());
@@ -31,6 +32,7 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onNavigate, currentPage
   };
 
   return (
+    <>
     <nav className="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-4 md:px-8 py-3 flex items-center justify-between">
       <div 
         className="flex items-center gap-2 cursor-pointer group"
@@ -56,9 +58,13 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onNavigate, currentPage
           <Icons.Home className="w-5 h-5" />
           <span className="font-medium">Home</span>
         </button>
-        <button className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors">
-          <Icons.Flame className="w-5 h-5" />
-          <span className="font-medium">Trending</span>
+        <button onClick={() => onNavigate('new')} className={`flex items-center gap-2 transition-colors ${currentPage === 'new' ? 'text-rose-500' : 'text-slate-400 hover:text-white'}`}>
+          <Icons.Zap className="w-5 h-5" />
+          <span className="font-medium">New</span>
+        </button>
+        <button onClick={() => onNavigate('popular')} className={`flex items-center gap-2 transition-colors ${currentPage === 'popular' ? 'text-rose-500' : 'text-slate-400 hover:text-white'}`}>
+          <Icons.Star className="w-5 h-5" />
+          <span className="font-medium">Popular</span>
         </button>
       </div>
 
@@ -92,7 +98,10 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onNavigate, currentPage
               </button>
               <div className="absolute right-0 mt-2 w-52 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all p-2 z-[100]">
                 <button onClick={() => onNavigate('profile')} className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 rounded-xl transition-colors">
-                  <Icons.User className="w-4 h-4" /> Edit Profile
+                  <Icons.User className="w-4 h-4" /> Profile
+                </button>
+                <button onClick={() => onNavigate('edit-profile')} className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 rounded-xl transition-colors">
+                  <Icons.Edit className="w-4 h-4" /> Edit Profile
                 </button>
                 <button onClick={() => onNavigate('subscription')} className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-amber-500 hover:bg-amber-500/10 rounded-xl transition-colors font-bold">
                   <Icons.Zap className="w-4 h-4" /> Subscription
@@ -117,6 +126,45 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onNavigate, currentPage
         )}
       </div>
     </nav>
+    {/* Mobile search overlay */}
+    {mobileSearchOpen && (
+      <div className="fixed top-14 left-4 right-4 z-50 md:hidden">
+        <form onSubmit={(e) => { e.preventDefault(); if (searchVal.trim()) { onSearch(searchVal); setMobileSearchOpen(false); setSearchVal(''); } }} className="flex items-center gap-2 bg-slate-800 p-2 rounded-xl border border-slate-700">
+          <Icons.Search className="w-5 h-5 text-slate-400" />
+          <input autoFocus value={searchVal} onChange={e=>setSearchVal(e.target.value)} placeholder="Search dramas..." className="flex-1 bg-transparent outline-none text-sm text-slate-100" />
+          <button type="button" onClick={() => { setMobileSearchOpen(false); }} className="text-slate-400 px-2">Close</button>
+        </form>
+      </div>
+    )}
+
+    {/* Mobile bottom nav */}
+    <div className="fixed bottom-0 left-0 right-0 md:hidden bg-slate-900/95 border-t border-slate-800 py-2 flex justify-around z-50">
+      <button onClick={() => onNavigate('home')} aria-label="Home" className="flex flex-col items-center text-slate-300 hover:text-white">
+        <Icons.Home className="w-6 h-6" />
+        <span className="text-[10px] mt-1">Home</span>
+      </button>
+      <button onClick={() => setMobileSearchOpen(true)} aria-label="Search" className="flex flex-col items-center text-slate-300 hover:text-white">
+        <Icons.Search className="w-6 h-6" />
+        <span className="text-[10px] mt-1">Search</span>
+      </button>
+      <button onClick={() => onNavigate('genres')} aria-label="Genres" className="flex flex-col items-center text-slate-300 hover:text-white">
+        <Icons.Menu className="w-6 h-6" />
+        <span className="text-[10px] mt-1">Genres</span>
+      </button>
+      <button onClick={() => onNavigate('new')} aria-label="New" className="flex flex-col items-center text-slate-300 hover:text-white">
+        <Icons.Zap className="w-6 h-6" />
+        <span className="text-[10px] mt-1">New</span>
+      </button>
+      <button onClick={() => onNavigate('popular')} aria-label="Popular" className="flex flex-col items-center text-slate-300 hover:text-white">
+        <Icons.Star className="w-6 h-6" />
+        <span className="text-[10px] mt-1">Popular</span>
+      </button>
+      <button onClick={() => onNavigate('profile')} aria-label="Profile" className="flex flex-col items-center text-slate-300 hover:text-white">
+        <img src={(user && user.avatar) || '/'} className="w-6 h-6 rounded-full border border-slate-700 object-cover" />
+        <span className="text-[10px] mt-1">Profile</span>
+      </button>
+    </div>
+    </>
   );
 };
 

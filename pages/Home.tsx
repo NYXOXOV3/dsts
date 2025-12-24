@@ -30,67 +30,64 @@ const Home: React.FC<HomeProps> = ({ onSelectDrama, onFilter }) => {
 
   const hotDramas = dramas.filter(d => d.isHot);
   const newDramas = dramas.filter(d => d.isNew);
+  const sulihDramas = dramas.filter(d => (d.genre || []).some(g => g.toLowerCase().includes('sulih')));
   const recentDramas = [...dramas].sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   const featuredDrama = ([...newDramas].sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]) || recentDramas[0] || null;
+  const carouselItems = (newDramas.length ? newDramas : recentDramas).slice(0, 6);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (carouselItems.length <= 1) return;
+    const t = setInterval(() => {
+      if (!isPaused) setSlideIndex(s => (s + 1) % carouselItems.length);
+    }, 4000);
+    return () => clearInterval(t);
+  }, [carouselItems.length, isPaused]);
 
   return (
     <div className="pt-24 pb-12 px-4 md:px-8 max-w-7xl mx-auto animate-in fade-in duration-500">
-      {/* Hero Section */}
-      <section className="relative h-[400px] md:h-[500px] rounded-[3rem] overflow-hidden mb-16 group shadow-2xl">
-        <img 
-          src={featuredDrama?.thumbnail || "https://picsum.photos/seed/hero/1200/600"} 
-          alt={featuredDrama?.title || "Featured Drama"} 
-          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/60 to-transparent" />
-        <div className="absolute inset-0 flex flex-col justify-center p-8 md:p-16 max-w-3xl">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="bg-rose-600 text-white text-[9px] font-black px-4 py-1.5 rounded-full flex items-center gap-2 tracking-widest uppercase">
-              <Icons.Zap className="w-3 h-3 fill-current" /> TOP SELECTION
-            </span>
+      {/* Hero Carousel Section */}
+      <section className="relative h-[420px] md:h-[520px] rounded-[2rem] overflow-hidden mb-12 shadow-2xl">
+        <div onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)} className="h-full w-full">
+          <div className="h-full w-full flex transition-transform duration-700" style={{ transform: `translateX(-${slideIndex * 100}%)` }}>
+            {carouselItems.map(item => (
+              <div key={item.id} className="min-w-full h-full relative">
+                <img src={item.thumbnail || "https://picsum.photos/seed/hero/1200/600"} alt={item.title} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/60 to-transparent" />
+                <div className="absolute left-6 md:left-12 top-1/3 max-w-3xl p-6 md:p-12">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="bg-rose-600 text-white text-[9px] font-black px-4 py-1.5 rounded-full flex items-center gap-2 tracking-widest uppercase">
+                      <Icons.Zap className="w-3 h-3 fill-current" /> TOP SELECTION
+                    </span>
+                  </div>
+                  <h2 className="text-3xl md:text-5xl font-black text-white mb-3 leading-tight tracking-tighter">{item.title}</h2>
+                  <p className="text-slate-300 text-sm md:text-lg mb-6 line-clamp-2 max-w-lg">{item.description}</p>
+                  <div className="flex gap-3">
+                    <button onClick={() => onSelectDrama(item.id)} className="bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-2xl font-black">Watch</button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
-          <h1 className="text-4xl md:text-6xl font-black text-white mb-4 leading-tight tracking-tighter">
-            {featuredDrama?.title || 'Drama Pilihan'}
-          </h1>
-          <p className="text-slate-300 text-lg mb-8 line-clamp-2 font-medium opacity-80 max-w-lg">
-            {featuredDrama?.description || 'Nikmati tayangan unggulan hari ini.'}
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <button 
-              disabled={!featuredDrama}
-              onClick={() => featuredDrama && onSelectDrama(featuredDrama.id)}
-              className="bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-600 text-white px-8 py-3.5 rounded-2xl font-black flex items-center gap-3 transition-all transform hover:scale-105 shadow-2xl shadow-rose-600/30"
-            >
-              <Icons.Play className="w-5 h-5 fill-current" /> WATCH NOW
-            </button>
+
+          {/* Dots */}
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+            {carouselItems.map((_, i) => (
+              <button key={i} onClick={() => setSlideIndex(i)} className={`w-3 h-3 rounded-full ${i === slideIndex ? 'bg-rose-500' : 'bg-slate-700'}`} />
+            ))}
           </div>
+
+          {/* Prev/Next */}
+          <button onClick={() => setSlideIndex(s => (s - 1 + carouselItems.length) % carouselItems.length)} className="absolute left-4 top-1/2 -translate-y-1/2 bg-slate-800/60 p-2 rounded-full">
+            <Icons.ChevronRight className="w-5 h-5 rotate-180" />
+          </button>
+          <button onClick={() => setSlideIndex(s => (s + 1) % carouselItems.length)} className="absolute right-4 top-1/2 -translate-y-1/2 bg-slate-800/60 p-2 rounded-full">
+            <Icons.ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       </section>
 
-      {/* Categories */}
-      <div className="mb-16">
-        <div className="flex items-center justify-between mb-8">
-           <h2 className="text-xl font-black text-white flex items-center gap-3">
-             <div className="w-1.5 h-6 bg-rose-500 rounded-full" />
-             EXPLORE DRAMA
-           </h2>
-           <div className="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
-              <button onClick={()=>setFilterType('Genre')} className={`px-4 py-2 rounded-lg text-[10px] font-black tracking-widest transition-all ${filterType === 'Genre' ? 'bg-rose-600 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>GENRE</button>
-              <button onClick={()=>setFilterType('Region')} className={`px-4 py-2 rounded-lg text-[10px] font-black tracking-widest transition-all ${filterType === 'Region' ? 'bg-rose-600 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>REGION</button>
-           </div>
-        </div>
-        <div className="flex items-center gap-3 overflow-x-auto pb-4 scrollbar-hide">
-          {(filterType === 'Genre' ? genres : regions).map(item => (
-            <button
-              key={item}
-              onClick={() => onFilter(filterType.toLowerCase() as any, item)}
-              className="px-8 py-3.5 bg-slate-900/50 border border-slate-800 text-slate-400 hover:border-rose-500 hover:text-white rounded-2xl font-black text-xs whitespace-nowrap transition-all shadow-xl backdrop-blur-sm"
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* New Releases Section */}
       {newDramas.length > 0 && (
@@ -127,6 +124,25 @@ const Home: React.FC<HomeProps> = ({ onSelectDrama, onFilter }) => {
           ))}
         </div>
       </section>
+
+      {/* Sulih Suara Section */}
+      {sulihDramas.length > 0 && (
+        <section className="mb-20">
+          <div className="flex items-center justify-between mb-8">
+             <h2 className="text-xl font-black text-white flex items-center gap-3 uppercase tracking-tighter">
+               <div className="w-8 h-8 rounded-lg bg-violet-500/20 flex items-center justify-center">
+                 <Icons.Zap className="text-violet-500 w-5 h-5 fill-current" />
+               </div>
+               Sulih Suara
+             </h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8">
+            {sulihDramas.map(drama => (
+              <VideoCard key={drama.id} drama={drama} onClick={onSelectDrama} onFilter={onFilter} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* All Section */}
       <section>
